@@ -1,0 +1,60 @@
+name: Build and release
+
+on:
+  push:
+    branches: [ master, main ]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    # windows-2022 ships with the WiX Toolset v3 required by TFU001.Setup
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: microsoft/setup-msbuild@v2
+
+      - name: Compute version
+        id: version
+        shell: pwsh
+        run: |
+          # run_number starts at 1, so the first version is 1.0.35
+          $v = "1.0.$([int]$env:GITHUB_RUN_NUMBER + 34)"
+          "version=$v" >> $env:GITHUB_OUTPUT
+
+      - name: Restore
+        run: msbuild TFU001\TFU001.sln /t:Restore /p:Configuration=Release
+
+      - name: Build
+        run: msbuild TFU001\TFU001.sln /p:Configuration=Release /p:Platform=x86 /p:Version=${{ steps.version.outputs.version }} /m
+
+      - name: Locate MSI
+        id: msi
+        shell: pwsh
+        run: |
+          $msi = Get-ChildItem TFU001\TFU001.Setup\bin -Recurse -Filter TFU001_BeckhoffHttpClient.msi | Select-Object -First 1
+          if (-not $msi) { throw "MSI not found" }
+          "path=$($msi.FullName)" >> $env:GITHUB_OUTPUT
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TFU001
+          path: |
+            ${{ steps.msi.outputs.path }}
+            Libraries/*.library
+
+      - name: Create release
+        if: github.event_name == 'push' && (github.ref_name == 'master' || github.ref_name == 'main')
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.version.outputs.version }}
+          name: v${{ steps.version.outputs.version }}
+          target_commitish: ${{ github.sha }}
+          generate_release_notes: true
+          files: |
+            ${{ steps.msi.outputs.path }}
+            Libraries/*.library
