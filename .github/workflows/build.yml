@@ -27,10 +27,13 @@ jobs:
           "version=$v" >> $env:GITHUB_OUTPUT
 
       - name: Restore
-        run: msbuild TFU001\TFU001.sln /t:Restore /p:Configuration=Release
+        run: msbuild TFU001\TFU001\TFU001.csproj /t:Restore /p:Configuration=Release
 
-      - name: Build
-        run: msbuild TFU001\TFU001.sln /p:Configuration=Release /p:Platform=x86 /p:Version=${{ steps.version.outputs.version }} /m
+      - name: Build TFU001
+        run: msbuild TFU001\TFU001\TFU001.csproj /p:Configuration=Release /p:Version=${{ steps.version.outputs.version }}
+
+      - name: Build TFU001.Setup
+        run: msbuild TFU001\TFU001.Setup\TFU001.Setup.wixproj /p:Configuration=Release /p:Platform=x86 /p:Version=${{ steps.version.outputs.version }}
 
       - name: Locate MSI
         id: msi
