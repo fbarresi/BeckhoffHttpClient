@@ -1,7 +1,6 @@
 Beckhoff Http Client
 ======
-[![Build status](https://ci.appveyor.com/api/projects/status/bhsi49foyc8tnve2?svg=true)](https://ci.appveyor.com/project/fbarresi/beckhoffhttpclient)
-[![Codacy Badge](https://api.codacy.com/project/badge/Grade/ce95394710b143ae861a60d6fc938d8c)](https://www.codacy.com/manual/fbarresi/BeckhoffHttpClient?utm_source=github.com&amp;utm_medium=referral&amp;utm_content=fbarresi/BeckhoffHttpClient&amp;utm_campaign=Badge_Grade)
+[![Build](https://github.com/fbarresi/BeckhoffHttpClient/actions/workflows/build.yml/badge.svg)](https://github.com/fbarresi/BeckhoffHttpClient/actions/workflows/build.yml)
 ![Licence](https://img.shields.io/github/license/fbarresi/Beckhoffhttpclient.svg)
 ![GitHub All Releases](https://img.shields.io/github/downloads/fbarresi/BeckhoffHttpClient/total)
 

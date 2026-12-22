@@ -1,0 +1,32 @@
+name: Pull request build
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    # windows-2022 ships with the WiX Toolset v3 required by TFU001.Setup
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: microsoft/setup-msbuild@v2
+
+      - name: Restore
+        run: msbuild TFU001\TFU001\TFU001.csproj /t:Restore /p:Configuration=Release
+
+      - name: Build TFU001
+        run: msbuild TFU001\TFU001\TFU001.csproj /p:Configuration=Release
+
+      - name: Build TFU001.Setup
+        run: msbuild TFU001\TFU001.Setup\TFU001.Setup.wixproj /p:Configuration=Release /p:Platform=x86
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TFU001-pr
+          path: |
+            TFU001/TFU001.Setup/bin/**/TFU001_BeckhoffHttpClient.msi
+            Libraries/*.library
